@@ -3,10 +3,14 @@
 // The API base is /api/items (mocked in tests and in dev via src/mocks).
 import { useState, useEffect } from 'react';
 
+import ItemList from './components/ItemList';
+import ItemDetail from './components/ItemDetail';
+
 export default function App() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedItem, setSelectedItem] = useState(null);
 
   async function fetchItems() {
     setLoading(true);
@@ -34,9 +38,13 @@ export default function App() {
       {error && <p>Error: {error}</p>}
 
       {!loading && !error && (
-        <ul>
-          {items.map(item => (
-            <li key={item.id}>{item.name}</li>))}
-        </ul>)}
-    </div>  );
-    }
+        <ItemList
+          items={items}
+          onSelect={setSelectedItem}
+        />
+      )}
+
+      <ItemDetail item={selectedItem} />
+    </div>
+  );
+}
