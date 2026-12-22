@@ -20,11 +20,8 @@ export default function AddItemForm({ onAdd }) {
       await onAdd(name.trim());
 
       setName('');
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSubmitting(false);
-    }
+    } catch (err) {setError(err.message);    }
+     finally {setSubmitting(false);    }
   }
 
   return (
@@ -45,6 +42,5 @@ export default function AddItemForm({ onAdd }) {
       </button>
 
       {error && <p>{error}</p>}
-    </form>
-  );
+    </form>  );
 }

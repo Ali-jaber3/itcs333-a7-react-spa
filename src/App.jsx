@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 
 import ItemList from './components/ItemList';
 import ItemDetail from './components/ItemDetail';
+import AddItemForm from './components/AddItemForm';
 
 export default function App() {
   const [items, setItems] = useState([]);
@@ -30,6 +31,39 @@ export default function App() {
 
   useEffect(() => {fetchItems(); }, []);
 
+  async function addItem(name) {
+    const response = await fetch('/api/items', {
+      method: 'POST',headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ name })    });
+
+    if (!response.ok) {throw new Error('Failed to add item');    }
+
+    const newItem = await response.json();
+
+    try {
+      const refreshResponse = await fetch('/api/items');
+
+      if (!refreshResponse.ok) {
+        throw new Error('Failed to refresh items');
+      
+      
+      }
+
+      const refreshedItems = await refreshResponse.json();
+
+      if (refreshedItems.some(item => item.id === newItem.id)) {
+        setItems(refreshedItems);
+      } 
+      
+      else {setItems([...refreshedItems, newItem]);      }
+
+
+
+    }
+     catch {
+      setItems(previousItems => [...previousItems,newItem]);    }
+  }
+
   return (<div>
       <h1>Items</h1>
 
@@ -37,14 +71,10 @@ export default function App() {
 
       {error && <p>Error: {error}</p>}
 
-      {!loading && !error && (
-        <ItemList
-          items={items}
-          onSelect={setSelectedItem}
-        />
-      )}
+      {!loading && !error && (<ItemList items={items} onSelect={setSelectedItem}/>)}
 
       <ItemDetail item={selectedItem} />
-    </div>
-  );
+
+      <AddItemForm onAdd={addItem} />
+    </div>  );
 }
